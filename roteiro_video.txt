@@ -1,0 +1,195 @@
+ROTEIRO DO VÍDEO - MCEQ (Projeto Final)
+Assistência do GPT e tempo até o merge de pull requests
+Rafael Roveri Pires e Felipe Nonato Leoneli
+
+=====================================================================
+VISÃO GERAL
+=====================================================================
+Fala total: cerca de 9 min 30 s (30 s de folga para o limite de 10:00).
+Rafael fala cerca de 5 min; Felipe, cerca de 4 min 30 s.
+Formato: slides na tela e webcam de quem está falando no canto.
+Ritmo das falas: cerca de 130 palavras por minuto (calmo).
+
+Bloco                    Tempo       Quem     Slides  O que mostrar
+1. Abertura e problema   0:00-1:00   Rafael   1-2     Título, nomes, pergunta, H0 e H1
+2. Base e método         1:00-3:00   Rafael   3-4     Origem dos dados, 2.404 PRs, desenho e testes
+3. Resultado principal   3:00-5:00   Felipe   5-6     Tabela 1, Figura 1, p-valor, delta e IC
+4. Subgrupos             5:00-6:30   Felipe   7-8     Figura 2 (diferença por subgrupo) e Figura 3 (boxplots)
+5. Análise por projeto   6:30-7:30   Rafael   9       Medianas por projeto e p = 0,59
+6. Ameaças à validade    7:30-8:30   Rafael   10      Os 4 tipos de validade
+7. Conclusão             8:30-9:30   Felipe   11      Resposta à pergunta e próximos passos
+
+Leiam em voz alta uma vez e ajustem as falas para o jeito de vocês falarem.
+As mesmas falas estão nas notas do apresentador de cada slide.
+
+Slides: https://claude.ai/artifact/Qo4ALguniE3DvkTskbH6Q3 (11 slides; baixe em PowerPoint ou PDF)
+(Slide N) dentro da fala = troque para o slide N nesse momento.
+
+
+=====================================================================
+BLOCO 1 - ABERTURA E PROBLEMA (1 min) - RAFAEL
+=====================================================================
+Slide 1: título do artigo, nomes, curso, PUC-Campinas.
+Slide 2: pergunta de pesquisa; H0: μA = μB; H1: μA < μB (A = com GPT, B = sem GPT).
+
+FALA:
+Olá, eu sou o Rafael Roveri Pires e este é o Felipe Nonato Leoneli. Somos de
+Engenharia de Software da PUC-Campinas, e este é o nosso projeto final de
+Métodos de Computação Experimental e Quantitativa.
+
+(Slide 2) Hoje muitos desenvolvedores usam assistentes de IA, como o ChatGPT,
+durante o pull request: para entender uma mudança, sugerir correções ou
+responder aos revisores. A dúvida é se isso tem relação com o tempo que o PR
+leva até ser integrado. Nossa pergunta foi: em projetos open source no GitHub,
+PRs com assistência do GPT têm menor tempo até o merge do que PRs sem essa
+assistência? A hipótese nula diz que não há diferença. A alternativa,
+unilateral, diz que o tempo com GPT é menor.
+
+
+=====================================================================
+BLOCO 2 - BASE E MÉTODO (2 min) - RAFAEL
+=====================================================================
+Slide 3: origem dos dados (Collante et al., 2025), coleta em maio de 2024,
+         2.404 PRs (1.368 com GPT e 1.036 sem), estudo observacional.
+Slide 4: desenho de 2 grupos independentes, VD em horas, Mann-Whitney
+         unilateral (alfa = 0,05), Cliff's delta, IC por bootstrap, Welch
+         como sensibilidade.
+
+FALA:
+(Slide 3) Não fizemos coleta própria: usamos dados públicos. A base vem do
+artigo de Collante e colegas, de 2025, que estudou o impacto do GPT na revisão
+de código. Os autores coletaram PRs pela API do GitHub em maio de 2024, em
+repositórios com pelo menos 10 estrelas. Eles identificaram os PRs em que o
+desenvolvedor usou o GPT com heurísticas verificadas manualmente. Para cada PR
+com GPT, escolheram um PR parecido sem GPT, com número de commits, tamanho e
+idade do projeto semelhantes. Ficamos com 2.404 PRs integrados: 1.368 com GPT
+e 1.036 sem. Um ponto importante: ninguém sorteou quem usaria o GPT, foram os
+próprios desenvolvedores que escolheram. Por isso este é um estudo
+observacional, e vamos falar em associação, nunca em causa.
+
+(Slide 4) O desenho é de dois grupos independentes, e a unidade de análise é o
+PR. A variável resposta é o tempo até o merge, em horas. Esse tempo é muito
+assimétrico: a maioria dos PRs entra rápido, mas alguns levam semanas. Por isso
+o teste principal foi o Mann-Whitney unilateral, que não exige normalidade, com
+alfa de 5%. Para o tamanho de efeito usamos o Cliff's delta e calculamos a
+diferença de medianas com intervalo de confiança de 95% por bootstrap. Como
+análise de sensibilidade, rodamos também o teste t de Welch sobre o logaritmo
+do tempo. Tudo está num notebook Python no nosso repositório, que baixa os
+dados da fonte e reproduz todos os números do artigo.
+
+
+=====================================================================
+BLOCO 3 - RESULTADO PRINCIPAL (2 min) - FELIPE
+=====================================================================
+Slide 5: Tabela 1 e Figura 1 (boxplot com GPT x sem GPT).
+Slide 6: U, p, Cliff's delta = -0,19, diferença de medianas -30,9 h com
+         IC [-42,3; -22,3] h, Welch.
+
+FALA:
+(Slide 5) Começando pela estatística descritiva. A Tabela 1 e a Figura 1
+mostram o tempo até o merge nos dois grupos, em escala logarítmica. A mediana
+foi de 20,8 horas nos PRs com GPT e de 51,7 horas nos PRs sem GPT. Reparem que
+a média é muito maior que a mediana nos dois grupos, e o desvio padrão chega a
+quatro vezes a média. Isso confirma a assimetria e justifica o teste não
+paramétrico. Nos controles, os grupos são parecidos, mas não iguais: os PRs
+com GPT são um pouco maiores e vêm de projetos mais novos.
+
+(Slide 6) No teste confirmatório, o Mann-Whitney rejeitou a hipótese nula, com
+p-valor da ordem de 10 elevado a menos 16. Mas o p-valor sozinho não diz o
+tamanho da diferença. O Cliff's delta foi de menos 0,19, um efeito pequeno. A
+diferença de medianas foi de menos 30,9 horas, com intervalo de confiança de
+menos 42 a menos 22 horas, que não inclui o zero. O teste de Welch sobre o
+logaritmo chegou à mesma conclusão. Na prática, a mediana caiu de pouco mais
+de dois dias para menos de um dia, cerca de 60% menor, parecido com o que o
+artigo original relatou. Mas as distribuições se sobrepõem bastante: muitos
+PRs sem GPT também foram integrados rápido.
+
+
+=====================================================================
+BLOCO 4 - SUBGRUPOS (1 min 30 s) - FELIPE
+=====================================================================
+Slide 7: Figura 2 (diferença por subgrupo com IC) e as conclusões em tópicos.
+Slide 8: Figura 3 (boxplots por subgrupo).
+
+FALA:
+(Slide 7) Depois, seguindo a orientação do professor, fizemos análises
+exploratórias por subgrupo. Dividimos os PRs na mediana de três variáveis:
+número de commits, arquivos alterados e idade do projeto. Em cada um dos seis
+subgrupos repetimos o Mann-Whitney e corrigimos os p-valores por Holm, porque
+fazer vários testes aumenta a chance de falso positivo. A hipótese nula foi
+rejeitada nos seis. A Figura 2 mostra a diferença em cada subgrupo. Pelo
+Cliff's delta, o efeito foi maior em PRs pequenos, com até 2 commits ou até 7
+arquivos, e em projetos mais novos. Já em projetos com mais de 29 meses o
+efeito foi desprezível, e o intervalo de confiança passa pelo zero.
+
+(Slide 8) Em horas, a diferença foi maior nos PRs grandes, porque eles demoram
+mais nos dois grupos. A Figura 3 mostra os boxplots de cada subgrupo: em todos
+os painéis, a caixa com GPT fica abaixo da caixa sem GPT. A diferença é mais
+nítida nos PRs pequenos e quase some nos projetos com mais de 29 meses.
+
+
+=====================================================================
+BLOCO 5 - ANÁLISE POR PROJETO (1 min) - RAFAEL
+=====================================================================
+Slide 9: 10 projetos = 52% dos PRs com GPT; 24 de 845 projetos nos dois
+         grupos; mediana por projeto 55,4 h x 48,8 h; p = 0,59; delta = 0,01.
+
+FALA:
+(Slide 9) Mas existe um problema que o teste por PR não enxerga: PRs do mesmo
+projeto não são independentes. Os 10 projetos com mais PRs concentram 52% dos
+PRs com GPT, e só 24 dos 845 projetos têm PRs nos dois grupos. Então repetimos
+a comparação usando o projeto como unidade, com a mediana de cada projeto. Aí
+a diferença desaparece: 55,4 horas contra 48,8 horas, p-valor de 0,59 e delta
+praticamente zero. Ou seja, a associação que vimos no nível do PR se concentra
+em poucos projetos com muitos PRs e não descreve o projeto típico da base.
+
+
+=====================================================================
+BLOCO 6 - AMEAÇAS À VALIDADE (1 min) - RAFAEL
+=====================================================================
+Slide 10: os 4 tipos de validade, uma linha cada.
+
+FALA:
+(Slide 10) Isso nos leva às ameaças à validade. Na validade de conclusão: com
+mais de 2.000 PRs, diferenças pequenas ficam significativas, por isso olhamos
+o efeito e o intervalo, não só o p-valor; e a dependência entre PRs do mesmo
+projeto deixa o p-valor otimista. Na validade interna: os desenvolvedores
+escolheram usar o GPT, e experiência, tipo de tarefa ou cultura do projeto
+podem explicar a diferença. Na validade de construção: tempo até o merge não é
+o mesmo que tempo de revisão, e a classificação dos PRs com GPT pode ter
+erros. Na validade externa: são só projetos open source, só PRs integrados,
+com dados até maio de 2024 e o GPT daquela época.
+
+
+=====================================================================
+BLOCO 7 - CONCLUSÃO (1 min) - FELIPE
+=====================================================================
+Slide 11: resposta à pergunta, próximos passos, link do repositório.
+
+FALA:
+(Slide 11) Respondendo à pergunta: nos dados analisados, PRs com assistência
+do GPT foram integrados mais rápido, com mediana de 20,8 contra 51,7 horas e
+efeito pequeno. Então rejeitamos a hipótese nula, mas a conclusão é de
+associação no nível do PR, não de causa: com o projeto como unidade, a
+diferença não se manteve. Para um estudo completo, os próximos passos seriam
+controlar o efeito do projeto, por exemplo com um modelo misto ou comparando
+PRs dentro do mesmo projeto; separar as fases do PR, como o tempo até a
+primeira revisão; usar ferramentas e dados mais recentes; e, idealmente, um
+experimento com sorteio de quem usa a ferramenta. O código e os dados estão no
+repositório indicado no artigo. Obrigado!
+
+
+=====================================================================
+CHECKLIST DE GRAVAÇÃO E PUBLICAÇÃO
+=====================================================================
+[ ] Revisar os 11 slides (link acima) e baixar em PowerPoint ou PDF para gravar.
+[ ] Ensaiar uma vez cronometrando: total abaixo de 9:30.
+[ ] Gravar com slides na tela e webcam de quem fala no canto (OBS, Teams ou
+    Meet). O professor recomendou que vocês apareçam.
+[ ] Cada um apresenta a sua parte; o nome aparece no slide ou é dito na troca.
+[ ] Conferir a duração final: no máximo 10:00 (o que passar não é avaliado).
+[ ] Publicar no YouTube como NÃO LISTADO (não Privado).
+[ ] Abrir o link numa janela anônima e confirmar que o vídeo toca.
+[ ] Colar o link no artigo (nota * do título e "Disponibilidade de Dados e
+    Código") e exportar o PDF de novo.
+[ ] Não apagar nem alterar o vídeo até sair a nota.
