@@ -36,9 +36,18 @@ O notebook:
 4. roda o teste confirmatório (Mann-Whitney U unilateral, α = 0,05), o Cliff's delta e o IC de 95% por bootstrap (semente 2026);
 5. roda a análise de sensibilidade (Welch sobre log(1 + horas));
 6. roda a análise exploratória E1 (projeto como unidade de análise), fora do protocolo;
-7. grava os números em `resultados/resultados.json` e a Tabela 1 em `resultados/tabela1_descritiva.csv`.
+7. roda a análise exploratória E2 (6 subgrupos: commits, arquivos alterados e idade do projeto, divididos na mediana), com correção de Holm, e gera as figuras `figuras/efeito_subgrupos.png` e `figuras/boxplot_subgrupos.png`;
+8. grava os números em `resultados/resultados.json`, a Tabela 1 em `resultados/tabela1_descritiva.csv` e a Tabela 2 em `resultados/subgrupos_E2.csv`.
 
 Os números do artigo são os que o notebook imprime e grava em `resultados/`.
+
+## Decisões técnicas
+
+1. **Limpeza:** remove apenas tempo ausente ou negativo, `is_gpt` fora de {0, 1} e PRs duplicados (mesmo projeto e número). Nenhum registro se enquadrou; os 2.404 PRs foram mantidos. Nenhum outlier é removido.
+2. **Teste confirmatório:** Mann-Whitney U unilateral (H1: tempos com GPT tendem a ser menores), α = 0,05, porque o tempo até o merge é muito assimétrico. Efeito: Cliff's delta e diferença de medianas com IC de 95% por bootstrap (10.000 reamostragens, semente 2026).
+3. **Sensibilidade:** teste t de Welch unilateral sobre log(1 + horas), com d de Cohen.
+4. **Exploratórias (fora do protocolo):** E1 usa a mediana por projeto como unidade, porque PRs do mesmo projeto não são independentes. E2 repete o Mann-Whitney em 6 subgrupos (corte na mediana da amostra inteira, n ≥ 30 por grupo) e ajusta os 6 p-valores por Holm.
+5. **Contagem de testes inferenciais:** 9 (2 previstos e 7 exploratórios).
 
 ## Estrutura
 
@@ -48,7 +57,9 @@ requirements.txt                   bibliotecas
 protocolo/                         protocolo de 1 página (registro retrospectivo), docx e pdf
 artigo/                            artigo no template ACM
 figuras/boxplot_tempo_merge.png    Figura 1 do artigo (gerada pelo notebook)
-resultados/                        testes, efeitos, ICs e Tabela 1 (gerados pelo notebook)
+figuras/efeito_subgrupos.png       Figura 2 do artigo: diferença de medianas por subgrupo (E2)
+figuras/boxplot_subgrupos.png      Figura 3 do artigo: boxplots por subgrupo (E2)
+resultados/                        testes, efeitos, ICs e Tabelas 1 e 2 (gerados pelo notebook)
 dados/brutos/                      criado pelo notebook (download, não versionado)
 dados/limpos/                      criado pelo notebook (não versionado)
 ```
